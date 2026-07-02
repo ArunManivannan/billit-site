@@ -45,15 +45,17 @@ export function ArcadeWorld() {
     [],
   );
 
-  // Five gaming stations = the five feature moments, alternating sides.
+  // Gaming stations lining the aisle — each TV plays a different "game".
   const pods = useMemo(
     () =>
       [
-        { z: 2, side: 1 as const, color: "#7c3aed", screen: "#4c1d95" },
-        { z: -12, side: -1 as const, color: "#a855f7", screen: "#6d28d9" },
-        { z: -26, side: 1 as const, color: "#6366f1", screen: "#3730a3" },
-        { z: -40, side: -1 as const, color: "#34d399", screen: "#065f46" },
-        { z: -54, side: 1 as const, color: "#22d3ee", screen: "#155e75" },
+        { z: 2, side: 1 as const, color: "#7c3aed", variant: 0, screenA: "#1e1b4b", screenB: "#22d3ee" },
+        { z: -12, side: -1 as const, color: "#a855f7", variant: 2, screenA: "#4c1d95", screenB: "#e879f9" },
+        { z: -26, side: 1 as const, color: "#6366f1", variant: 1, screenA: "#0f172a", screenB: "#818cf8" },
+        { z: -40, side: -1 as const, color: "#34d399", variant: 3, screenA: "#052e2b", screenB: "#34d399" },
+        { z: -54, side: 1 as const, color: "#22d3ee", variant: 4, screenA: "#083344", screenB: "#22d3ee" },
+        { z: -8, side: 1 as const, color: "#e879f9", variant: 3, screenA: "#3b0764", screenB: "#e879f9" },
+        { z: -34, side: -1 as const, color: "#818cf8", variant: 0, screenA: "#1e1b4b", screenB: "#818cf8" },
       ],
     [],
   );
@@ -96,7 +98,15 @@ export function ArcadeWorld() {
       ))}
 
       {pods.map((p, i) => (
-        <Pod key={i} z={p.z} side={p.side} color={p.color} screen={p.screen} />
+        <Pod
+          key={i}
+          z={p.z}
+          side={p.side}
+          color={p.color}
+          variant={p.variant}
+          screenA={p.screenA}
+          screenB={p.screenB}
+        />
       ))}
 
       {/* Far ambient fill so the tunnel doesn't read as pure black */}

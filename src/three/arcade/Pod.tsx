@@ -2,114 +2,138 @@ import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
+import { AnimatedScreen } from "./AnimatedScreen";
 
-// A single glowing gaming station along the aisle: desk, seat, a monitor with an
-// emissive "screen", neon underglow and a slowly bobbing holographic icon.
+// A PS5 gaming station along the aisle: a big wall TV playing a game, the
+// console beneath, a controller on the desk, a seat, and neon underglow — so
+// scrolling feels like walking past real setups inside a gaming center.
 export function Pod({
   z,
   side,
   color,
-  screen,
+  variant,
+  screenA,
+  screenB,
 }: {
   z: number;
   side: -1 | 1;
   color: string;
-  screen: string;
+  variant: number;
+  screenA: string;
+  screenB: string;
 }) {
   const holo = useRef<THREE.Group>(null);
-  const x = side * 7.5;
+  const led = useRef<THREE.MeshStandardMaterial>(null);
+  const x = side * 8;
 
   useFrame((state) => {
+    const t = state.clock.elapsedTime;
     if (holo.current) {
-      holo.current.rotation.y = state.clock.elapsedTime * 0.6;
-      holo.current.position.y = 2.35 + Math.sin(state.clock.elapsedTime * 1.4 + z) * 0.12;
+      holo.current.rotation.y = t * 0.6;
+      holo.current.position.y = 3.25 + Math.sin(t * 1.4 + z) * 0.1;
     }
+    if (led.current) led.current.emissiveIntensity = 2 + Math.sin(t * 3 + z) * 1.2; // console pulse
   });
 
   return (
-    <group position={[x, -2, z]} rotation={[0, side === 1 ? -0.5 : 0.5, 0]}>
-      {/* neon underglow strip on the floor */}
+    <group position={[x, -2, z]} rotation={[0, side === 1 ? -0.6 : 0.6, 0]}>
+      {/* neon floor underglow */}
       <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[3.6, 2.2]} />
+        <planeGeometry args={[4.2, 2.6]} />
         <meshBasicMaterial color={color} transparent opacity={0.5} blending={THREE.AdditiveBlending} />
       </mesh>
 
-      {/* desk */}
-      <RoundedBox args={[3.2, 0.18, 1.6]} radius={0.06} position={[0, 1.05, 0]}>
-        <meshStandardMaterial color="#12101f" metalness={0.6} roughness={0.35} />
+      {/* ---- Wall-mounted TV playing a game ---- */}
+      <group position={[0, 3.0, -1.0]}>
+        {/* bezel */}
+        <RoundedBox args={[3.4, 2.0, 0.12]} radius={0.06}>
+          <meshStandardMaterial color="#050509" metalness={0.7} roughness={0.3} />
+        </RoundedBox>
+        <group position={[0, 0, 0.08]}>
+          <AnimatedScreen variant={variant} a={screenA} b={screenB} size={[3.05, 1.72]} />
+        </group>
+        {/* screen glow spill */}
+        <pointLight position={[0, 0, 1.2]} intensity={7} color={screenB} distance={7} />
+      </group>
+
+      {/* ---- Desk ---- */}
+      <RoundedBox args={[3.4, 0.16, 1.5]} radius={0.05} position={[0, 1.0, 0]}>
+        <meshStandardMaterial color="#100e1c" metalness={0.6} roughness={0.35} />
       </RoundedBox>
-      {/* desk legs */}
-      {[
-        [-1.4, 0],
-        [1.4, 0],
-      ].map(([lx], i) => (
-        <mesh key={i} position={[lx, 0.5, 0]}>
-          <boxGeometry args={[0.1, 1.0, 1.2]} />
-          <meshStandardMaterial color="#0c0b16" metalness={0.5} roughness={0.5} />
+      {[-1.5, 1.5].map((lx) => (
+        <mesh key={lx} position={[lx, 0.5, 0]}>
+          <boxGeometry args={[0.1, 1.0, 1.1]} />
+          <meshStandardMaterial color="#0a0912" metalness={0.5} roughness={0.5} />
         </mesh>
       ))}
 
-      {/* monitor */}
-      <group position={[0, 2.0, -0.4]}>
-        <RoundedBox args={[2.5, 1.5, 0.08]} radius={0.05}>
-          <meshStandardMaterial color="#0a0912" metalness={0.7} roughness={0.3} />
+      {/* ---- PS5 console standing on the desk ---- */}
+      <group position={[1.05, 1.65, 0]}>
+        {/* black core */}
+        <RoundedBox args={[0.42, 1.15, 0.34]} radius={0.05}>
+          <meshStandardMaterial color="#0b0b10" metalness={0.6} roughness={0.35} />
         </RoundedBox>
-        {/* emissive screen */}
-        <mesh position={[0, 0, 0.05]}>
-          <planeGeometry args={[2.3, 1.32]} />
-          <meshStandardMaterial color={screen} emissive={screen} emissiveIntensity={1.4} toneMapped={false} />
-        </mesh>
-        {/* fake UI rows */}
-        {[0.42, 0.14, -0.14, -0.42].map((yy, i) => (
-          <mesh key={i} position={[i % 2 ? 0.2 : -0.2, yy, 0.06]}>
-            <planeGeometry args={[i % 2 ? 1.4 : 1.8, 0.12]} />
-            <meshBasicMaterial color="#ffffff" transparent opacity={0.22} />
+        {/* white side fins */}
+        {[-0.28, 0.28].map((fx) => (
+          <mesh key={fx} position={[fx, 0.05, 0]} rotation={[0, 0, fx > 0 ? -0.08 : 0.08]}>
+            <boxGeometry args={[0.1, 1.24, 0.44]} />
+            <meshStandardMaterial color="#eef0f6" metalness={0.2} roughness={0.35} />
           </mesh>
         ))}
-        {/* stand */}
-        <mesh position={[0, -1.0, 0]}>
-          <boxGeometry args={[0.16, 0.7, 0.16]} />
-          <meshStandardMaterial color="#0c0b16" metalness={0.5} roughness={0.5} />
+        {/* blue power strip */}
+        <mesh position={[0, 0, 0.19]}>
+          <boxGeometry args={[0.04, 1.0, 0.02]} />
+          <meshStandardMaterial ref={led} color="#38bdf8" emissive="#38bdf8" emissiveIntensity={2.4} toneMapped={false} />
         </mesh>
       </group>
 
-      {/* seat */}
-      <group position={[0, 0, 1.2]}>
-        <mesh position={[0, 0.65, 0]}>
-          <cylinderGeometry args={[0.42, 0.42, 0.18, 24]} />
-          <meshStandardMaterial color="#151226" metalness={0.5} roughness={0.4} />
+      {/* ---- DualSense controller lying on the desk ---- */}
+      <group position={[-0.6, 1.12, 0.35]} rotation={[0, 0.3, 0]} scale={0.5}>
+        <RoundedBox args={[1.9, 0.4, 1.0]} radius={0.22}>
+          <meshStandardMaterial color="#e8eaf1" metalness={0.25} roughness={0.4} />
+        </RoundedBox>
+        {[-1, 1].map((s) => (
+          <mesh key={s} position={[s * 0.78, -0.28, 0.12]} rotation={[0.3, s * 0.3, s * 0.3]}>
+            <capsuleGeometry args={[0.24, 0.4, 6, 12]} />
+            <meshStandardMaterial color="#e8eaf1" metalness={0.25} roughness={0.4} />
+          </mesh>
+        ))}
+        <mesh position={[0, 0.22, 0.3]}>
+          <boxGeometry args={[0.5, 0.03, 0.1]} />
+          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={2.5} toneMapped={false} />
         </mesh>
-        <mesh position={[0, 0.35, 0]}>
+      </group>
+
+      {/* ---- Seat ---- */}
+      <group position={[0, 0, 1.4]}>
+        <mesh position={[0, 0.6, 0]}>
+          <cylinderGeometry args={[0.44, 0.44, 0.18, 24]} />
+          <meshStandardMaterial color="#141224" metalness={0.5} roughness={0.4} />
+        </mesh>
+        <mesh position={[0, 0.3, 0]}>
           <cylinderGeometry args={[0.06, 0.06, 0.5, 12]} />
-          <meshStandardMaterial color="#0c0b16" metalness={0.6} roughness={0.4} />
+          <meshStandardMaterial color="#0a0912" metalness={0.6} roughness={0.4} />
         </mesh>
-        <mesh position={[0, 1.15, -0.35]} rotation={[0.3, 0, 0]}>
-          <boxGeometry args={[0.7, 0.9, 0.12]} />
-          <meshStandardMaterial color="#151226" metalness={0.5} roughness={0.4} />
+        <mesh position={[0, 1.15, -0.35]} rotation={[0.28, 0, 0]}>
+          <RoundedBox args={[0.8, 1.0, 0.14]} radius={0.08}>
+            <meshStandardMaterial color="#141224" metalness={0.5} roughness={0.4} />
+          </RoundedBox>
         </mesh>
-        {/* seat neon trim */}
-        <mesh position={[0, 1.15, -0.29]} rotation={[0.3, 0, 0]}>
-          <planeGeometry args={[0.72, 0.06]} />
+        <mesh position={[0, 1.15, -0.27]} rotation={[0.28, 0, 0]}>
+          <planeGeometry args={[0.8, 0.05]} />
           <meshBasicMaterial color={color} toneMapped={false} />
         </mesh>
       </group>
 
-      {/* holographic icon floating above the desk */}
-      <group ref={holo} position={[0, 2.35, 0.4]}>
+      {/* holographic feature icon over the desk */}
+      <group ref={holo} position={[0, 3.25, 0.6]}>
         <mesh>
           <icosahedronGeometry args={[0.3, 0]} />
-          <meshStandardMaterial
-            color={color}
-            emissive={color}
-            emissiveIntensity={2.2}
-            wireframe
-            toneMapped={false}
-          />
+          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={2.2} wireframe toneMapped={false} />
         </mesh>
       </group>
 
-      {/* pod glow light */}
-      <pointLight position={[0, 2, 0.5]} intensity={8} color={color} distance={9} />
+      <pointLight position={[0, 2.2, 0.6]} intensity={7} color={color} distance={9} />
     </group>
   );
 }

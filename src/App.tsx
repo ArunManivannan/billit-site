@@ -1,5 +1,6 @@
 import { useSmoothScroll } from "./lib/useSmoothScroll";
 import { Experience } from "./three/Experience";
+import { ViewsCanvas } from "./three/ViewsCanvas";
 import { Nav } from "./components/Nav";
 import { Hero } from "./sections/Hero";
 import { Marquee } from "./sections/Marquee";
@@ -34,6 +35,9 @@ export function App() {
         </main>
         <Footer />
       </div>
+
+      {/* Per-feature interactive 3D objects, scissored to their columns */}
+      <ViewsCanvas />
     </>
   );
 }
