@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:persepolis.getty.edu)",
+      "Bash(npm -v)",
+      "Bash(echo \"npm: $\\(npm -v 2>&1\\)\")",
+      "Bash(pnpm -v)",
+      "Bash(echo \"pnpm: $\\(pnpm -v 2>&1\\)\")",
+      "Bash(git --version)",
+      "Bash(pnpm install *)",
+      "Bash(echo \"=== exit: $? ===\")",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" http://localhost:5180/)",
+      "Bash(curl -s http://localhost:5180/src/main.tsx)",
+      "Bash(npx --yes playwright@1.60.0 install chromium)",
+      "Bash(pnpm add *)",
+      "Bash(node shot.mjs shot)",
+      "Bash(cp \"C:\\\\Users\\\\arunm\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-arunm-website-for-bill\\\\8ae93ce4-b120-46d6-a07d-5e43f4255758\\\\scratchpad\\\\shot.mjs\" \"c:/Users/arunm/website for bill/_shot.mjs\")",
+      "Bash(node _shot.mjs shot)",
+      "Bash(node _shot.mjs shot2)",
+      "Bash(node _shotm.mjs)",
+      "Bash(cd \"c:/Users/arunm/website for bill\" && rm -f _shot.mjs _shotm.mjs shot-*.png shot2-*.png m-*.png && echo \"temp files removed\" && ls)",
+      "Bash(git init *)",
+      "Bash(git add *)"
+    ],
+    "additionalDirectories": [
+      "C:\\Users\\arunm\\website for bill"
+    ]
+  }
+}
