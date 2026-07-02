@@ -6,7 +6,7 @@ import { Reveal } from "@/components/Reveal";
 import { Eyebrow } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { FeatureStage } from "@/three/FeatureStage";
-import { Controller, CoffeeCup, LoyaltyCard, ChatPhone, BarChart3D } from "@/three/objects";
+import { Controller, SnackCombo, RewardMedal, ChatPhone, BarChart3D } from "@/three/objects";
 
 type Block = {
   id: string;
@@ -41,7 +41,7 @@ const BLOCKS: Block[] = [
     copy: "Add food and beverages to any active station in seconds. One combined bill at checkout, real-time stock deduction, zero double-entry.",
     points: ["Add items to a live station tab", "Combined session + café billing", "Inventory that updates itself"],
     metric: { label: "Order #A-214", value: "₹785", sub: "4 items → Arena 02" },
-    Obj: CoffeeCup,
+    Obj: SnackCombo,
     accent: "#a855f7",
     accent2: "#f59e0b",
     align: "right",
@@ -53,7 +53,7 @@ const BLOCKS: Block[] = [
     copy: "Digital stamp cards, membership tiers and packages that reward repeat play — all tracked automatically, no punch cards, no spreadsheets.",
     points: ["Digital loyalty stamps & rewards", "Membership plans & prepaid packages", "Tournaments to fill quiet hours"],
     metric: { label: "Elite member", value: "6 / 8 stamps", sub: "2 to a free hour" },
-    Obj: LoyaltyCard,
+    Obj: RewardMedal,
     accent: "#6366f1",
     accent2: "#e879f9",
     align: "left",
@@ -158,8 +158,9 @@ function FeatureRow({ block }: { block: Block }) {
 
   return (
     <div
+      id={block.id}
       ref={rowRef}
-      className="mx-auto grid min-h-[70vh] max-w-6xl items-center gap-8 px-5 md:grid-cols-2 md:gap-14"
+      className="mx-auto grid min-h-[70vh] max-w-6xl items-center gap-8 px-5 md:grid-cols-2 md:gap-14 scroll-mt-20"
     >
       <div className={cn("order-2", block.align === "left" ? "md:order-1" : "md:order-2")}>
         <Caption block={block} />

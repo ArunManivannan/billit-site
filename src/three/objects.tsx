@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
@@ -101,102 +101,190 @@ export function Controller() {
   );
 }
 
-// -------------------------------------------------------------- CoffeeCup
-function Steam() {
-  const ref = useRef<THREE.Group>(null);
-  useFrame((s) => {
-    if (!ref.current) return;
-    ref.current.children.forEach((c, i) => {
-      const t = s.clock.elapsedTime + i * 1.3;
-      c.position.y = 0.6 + ((t * 0.4) % 1.2);
-      c.position.x = Math.sin(t * 1.6) * 0.12;
-      const m = (c as THREE.Mesh).material as THREE.MeshStandardMaterial;
-      m.opacity = 0.5 * (1 - ((t * 0.4) % 1.2) / 1.2);
-    });
-  });
-  return (
-    <group ref={ref}>
-      {[0, 1, 2].map((i) => (
-        <mesh key={i} position={[0, 0.6, 0]}>
-          <sphereGeometry args={[0.09, 12, 12]} />
-          <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={0.4} transparent opacity={0.4} depthWrite={false} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
+// -------------------------------------------------------------- SnackCombo
+// A burger + fries + soda combo — instantly reads as "café / snacks & drinks",
+// far clearer than a coffee cup for a game-centre food counter.
+const SEEDS: [number, number, number][] = [
+  [-0.12, 0.34, 0.18],
+  [0.14, 0.36, 0.1],
+  [0.02, 0.4, -0.12],
+  [-0.2, 0.33, -0.04],
+  [0.22, 0.33, -0.08],
+];
+const FRIES: { p: [number, number, number]; r: [number, number, number] }[] = [
+  { p: [0, 0.3, 0], r: [0, 0, 0] },
+  { p: [0.09, 0.32, 0.05], r: [0.15, 0, 0.12] },
+  { p: [-0.09, 0.31, -0.05], r: [-0.1, 0, -0.14] },
+  { p: [0.04, 0.34, -0.09], r: [0.1, 0, 0.05] },
+  { p: [-0.05, 0.33, 0.09], r: [-0.12, 0, -0.06] },
+];
 
-export function CoffeeCup() {
+export function SnackCombo() {
   return (
-    <group scale={1.1} position={[0, 0.05, 0]}>
-      <mesh position={[0, -0.05, 0]}>
-        <cylinderGeometry args={[0.62, 0.46, 1.0, 40, 1, false]} />
-        <meshStandardMaterial color="#e7e5f2" metalness={0.15} roughness={0.35} side={THREE.DoubleSide} />
-      </mesh>
-      {/* coffee surface */}
-      <mesh position={[0, 0.44, 0]}>
-        <cylinderGeometry args={[0.58, 0.58, 0.04, 40]} />
-        <meshStandardMaterial color="#3a220f" emissive="#7c3a12" emissiveIntensity={0.7} />
-      </mesh>
-      {/* rim */}
-      <mesh position={[0, 0.45, 0]}>
-        <torusGeometry args={[0.6, 0.035, 12, 40]} />
-        <meshStandardMaterial color="#e7e5f2" metalness={0.2} roughness={0.35} />
-      </mesh>
-      {/* side handle (loop half-embedded in the right of the cup) */}
-      <mesh position={[0.6, 0.04, 0]} rotation={[0, 0, -0.15]}>
-        <torusGeometry args={[0.25, 0.058, 16, 32]} />
-        <meshStandardMaterial color="#e7e5f2" metalness={0.15} roughness={0.35} />
-      </mesh>
-      {/* saucer */}
-      <mesh position={[0, -0.62, 0]}>
-        <cylinderGeometry args={[0.92, 0.92, 0.06, 48]} />
-        <meshStandardMaterial color="#d7d5e6" metalness={0.15} roughness={0.4} />
-      </mesh>
-      {/* horizontal neon halo on the ground */}
-      <mesh position={[0, -0.63, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.98, 0.016, 10, 64]} />
+    <group scale={1.02} position={[0, -0.05, 0]}>
+      {/* ---- Burger ---- */}
+      <group position={[-0.5, 0, 0]}>
+        <mesh position={[0, -0.34, 0]}>
+          <cylinderGeometry args={[0.5, 0.46, 0.2, 32]} />
+          <meshStandardMaterial color="#e0a15e" roughness={0.6} />
+        </mesh>
+        <mesh position={[0, -0.18, 0]}>
+          <cylinderGeometry args={[0.53, 0.53, 0.16, 32]} />
+          <meshStandardMaterial color="#5a3620" roughness={0.75} />
+        </mesh>
+        {/* cheese */}
+        <mesh position={[0, -0.08, 0]} rotation={[0, Math.PI / 4, 0]}>
+          <boxGeometry args={[0.92, 0.05, 0.92]} />
+          <meshStandardMaterial color="#f6b73c" emissive="#f59e0b" emissiveIntensity={0.15} roughness={0.5} />
+        </mesh>
+        {/* lettuce */}
+        <mesh position={[0, -0.02, 0]}>
+          <torusGeometry args={[0.5, 0.09, 8, 22]} />
+          <meshStandardMaterial color="#63c363" roughness={0.7} />
+        </mesh>
+        {/* tomato */}
+        <mesh position={[0, 0.05, 0]}>
+          <cylinderGeometry args={[0.48, 0.48, 0.06, 32]} />
+          <meshStandardMaterial color="#e2483a" roughness={0.55} />
+        </mesh>
+        {/* top bun */}
+        <mesh position={[0, 0.12, 0]}>
+          <cylinderGeometry args={[0.5, 0.5, 0.06, 32]} />
+          <meshStandardMaterial color="#e0a15e" roughness={0.6} />
+        </mesh>
+        <mesh position={[0, 0.15, 0]} scale={[1, 0.7, 1]}>
+          <sphereGeometry args={[0.5, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <meshStandardMaterial color="#e0a15e" roughness={0.55} />
+        </mesh>
+        {SEEDS.map((p, i) => (
+          <mesh key={i} position={p}>
+            <sphereGeometry args={[0.03, 8, 8]} />
+            <meshStandardMaterial color="#fef3c7" roughness={0.5} />
+          </mesh>
+        ))}
+      </group>
+
+      {/* ---- Soda cup ---- */}
+      <group position={[0.74, 0, 0.12]}>
+        <mesh position={[0, -0.12, 0]}>
+          <cylinderGeometry args={[0.3, 0.22, 0.74, 28]} />
+          <meshStandardMaterial color="#ef4444" roughness={0.35} />
+        </mesh>
+        <mesh position={[0, -0.12, 0]}>
+          <cylinderGeometry args={[0.31, 0.27, 0.2, 28]} />
+          <meshStandardMaterial color="#f8fafc" roughness={0.4} />
+        </mesh>
+        <mesh position={[0, 0.28, 0]}>
+          <cylinderGeometry args={[0.33, 0.31, 0.08, 28]} />
+          <meshStandardMaterial color="#dc2626" roughness={0.4} />
+        </mesh>
+        <mesh position={[0.09, 0.55, 0]} rotation={[0, 0, 0.22]}>
+          <cylinderGeometry args={[0.035, 0.035, 0.62, 12]} />
+          <meshStandardMaterial color="#e879f9" emissive="#e879f9" emissiveIntensity={0.5} toneMapped={false} />
+        </mesh>
+      </group>
+
+      {/* ---- Fries ---- */}
+      <group position={[0.32, -0.22, -0.4]} rotation={[0, -0.3, 0]}>
+        <mesh rotation={[0, Math.PI / 4, 0]}>
+          <cylinderGeometry args={[0.26, 0.19, 0.42, 4]} />
+          <meshStandardMaterial color="#dc2626" roughness={0.4} />
+        </mesh>
+        {FRIES.map((f, i) => (
+          <mesh key={i} position={f.p} rotation={f.r}>
+            <boxGeometry args={[0.05, 0.42, 0.05]} />
+            <meshStandardMaterial color="#f5c542" roughness={0.5} />
+          </mesh>
+        ))}
+      </group>
+
+      {/* neon halo */}
+      <mesh position={[0, -0.55, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[1.05, 0.016, 10, 64]} />
         <meshStandardMaterial color="#a855f7" emissive="#a855f7" emissiveIntensity={2.6} toneMapped={false} />
       </mesh>
-      <Steam />
     </group>
   );
 }
 
-// ------------------------------------------------------------ LoyaltyCard
-export function LoyaltyCard() {
+// ----------------------------------------------------------- RewardMedal
+// A gold reward medal (star + ribbon) with loyalty points orbiting it — reads
+// unmistakably as "earn rewards & membership perks", unlike the old card that
+// looked like a payment card.
+function makeStar(outer: number, inner: number, points = 5) {
+  const s = new THREE.Shape();
+  for (let i = 0; i < points * 2; i++) {
+    const r = i % 2 ? inner : outer;
+    const a = (i / (points * 2)) * Math.PI * 2 + Math.PI / 2;
+    const x = Math.cos(a) * r;
+    const y = Math.sin(a) * r;
+    if (i === 0) s.moveTo(x, y);
+    else s.lineTo(x, y);
+  }
+  s.closePath();
+  return s;
+}
+
+export function RewardMedal() {
+  const sway = useRef<THREE.Group>(null);
+  const orbit = useRef<THREE.Group>(null);
+
+  const starGeo = useMemo(
+    () => new THREE.ExtrudeGeometry(makeStar(0.4, 0.17), { depth: 0.1, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.03, bevelSegments: 1 }),
+    [],
+  );
+  const miniStarGeo = useMemo(() => new THREE.ExtrudeGeometry(makeStar(0.12, 0.05), { depth: 0.04, bevelEnabled: false }), []);
+
+  useFrame((s, dt) => {
+    if (sway.current) sway.current.rotation.y = Math.sin(s.clock.elapsedTime * 0.5) * 0.4;
+    if (orbit.current) orbit.current.rotation.y += dt * 0.7;
+  });
+
+  const points = [0, 1, 2, 3, 4];
+
   return (
-    <group scale={1.05} rotation={[0.12, 0, -0.06]}>
-      <RoundedBox args={[2.0, 1.26, 0.07]} radius={0.13} smoothness={4}>
-        <meshStandardMaterial color="#6d28d9" emissive="#4c1d95" emissiveIntensity={0.55} metalness={0.7} roughness={0.22} />
-      </RoundedBox>
-      {/* holo stripe */}
-      <mesh position={[0, -0.1, 0.04]} rotation={[0, 0, -0.35]}>
-        <planeGeometry args={[2.6, 0.28]} />
-        <meshStandardMaterial color="#e879f9" emissive="#e879f9" emissiveIntensity={0.9} transparent opacity={0.25} toneMapped={false} />
-      </mesh>
-      {/* chip */}
-      <mesh position={[-0.62, 0.28, 0.05]}>
-        <boxGeometry args={[0.3, 0.24, 0.03]} />
-        <meshStandardMaterial color="#fbbf24" emissive="#f59e0b" emissiveIntensity={1.3} metalness={0.8} roughness={0.3} toneMapped={false} />
-      </mesh>
-      {/* B monogram hint */}
-      <mesh position={[0.62, 0.34, 0.05]}>
-        <boxGeometry args={[0.26, 0.26, 0.02]} />
-        <meshStandardMaterial color="#818cf8" emissive="#6366f1" emissiveIntensity={1.6} toneMapped={false} />
-      </mesh>
-      {/* loyalty stamps */}
-      {[-0.55, -0.28, -0.01, 0.26, 0.53].map((x, i) => (
-        <mesh key={x} position={[x, -0.36, 0.05]}>
-          <sphereGeometry args={[0.06, 16, 16]} />
-          <meshStandardMaterial
-            color={i < 3 ? "#34d399" : "#2a2650"}
-            emissive={i < 3 ? "#34d399" : "#000000"}
-            emissiveIntensity={i < 3 ? 2.4 : 0}
-            toneMapped={false}
-          />
+    <group scale={1.15} position={[0, 0.05, 0]}>
+      <group ref={sway}>
+        {/* ribbon tails */}
+        {[-1, 1].map((s) => (
+          <mesh key={s} position={[s * 0.2, 0.85, -0.02]} rotation={[0, 0, s * 0.22]}>
+            <boxGeometry args={[0.24, 0.55, 0.05]} />
+            <meshStandardMaterial color={s > 0 ? "#7c3aed" : "#e879f9"} emissive={s > 0 ? "#7c3aed" : "#e879f9"} emissiveIntensity={0.5} roughness={0.5} />
+          </mesh>
+        ))}
+        {/* medal disc */}
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.72, 0.72, 0.14, 48]} />
+          <meshStandardMaterial color="#f6b73c" emissive="#b45309" emissiveIntensity={0.25} metalness={0.95} roughness={0.22} />
         </mesh>
-      ))}
+        {/* raised rim */}
+        <mesh position={[0, 0, 0.02]}>
+          <torusGeometry args={[0.62, 0.06, 16, 48]} />
+          <meshStandardMaterial color="#fcd34d" emissive="#d97706" emissiveIntensity={0.3} metalness={0.9} roughness={0.25} />
+        </mesh>
+        {/* embossed star */}
+        <mesh geometry={starGeo} position={[0, 0, 0.03]}>
+          <meshStandardMaterial color="#fff7d6" emissive="#fbbf24" emissiveIntensity={0.9} metalness={0.85} roughness={0.28} toneMapped={false} />
+        </mesh>
+      </group>
+
+      {/* orbiting loyalty points */}
+      <group ref={orbit}>
+        {points.map((i) => {
+          const a = (i / points.length) * Math.PI * 2;
+          const r = 1.2;
+          return (
+            <mesh
+              key={i}
+              geometry={miniStarGeo}
+              position={[Math.cos(a) * r, Math.sin(a * 2) * 0.35, Math.sin(a) * r]}
+              rotation={[0, -a, 0]}
+            >
+              <meshStandardMaterial color="#fde68a" emissive="#fbbf24" emissiveIntensity={2.4} toneMapped={false} />
+            </mesh>
+          );
+        })}
+      </group>
     </group>
   );
 }
