@@ -1,6 +1,5 @@
 import { useSmoothScroll } from "./lib/useSmoothScroll";
 import { Experience } from "./three/Experience";
-import { ViewsCanvas } from "./three/ViewsCanvas";
 import { Nav } from "./components/Nav";
 import { Hero } from "./sections/Hero";
 import { Marquee } from "./sections/Marquee";
@@ -17,17 +16,17 @@ export function App() {
 
   return (
     <>
-      {/* Fixed cinematic 3D backdrop (fades out past the hero) */}
+      {/* Fixed cinematic arcade you fly through as you scroll */}
       <Experience />
 
-      {/* Foreground content scrolls over the canvas */}
+      {/* Foreground content scrolls over the world */}
       <div className="relative z-0">
         <Nav />
         <main>
           <Hero />
           <Marquee />
-          <LivePreview />
           <Features />
+          <LivePreview />
           <Modules />
           <Pricing />
           <FAQ />
@@ -35,10 +34,6 @@ export function App() {
         </main>
         <Footer />
       </div>
-
-      {/* Per-feature 3D objects, scissored to their sections, layered on top
-          (pointer-events:none so scroll passes through). */}
-      <ViewsCanvas />
     </>
   );
 }
