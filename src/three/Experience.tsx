@@ -15,10 +15,10 @@ import { Effects } from "./Effects";
 export function Experience() {
   const vh = typeof window !== "undefined" ? window.innerHeight : 800;
   const { scrollY } = useScroll();
-  const opacity = useTransform(scrollY, [0, vh * 0.7, vh * 1.15], [1, 1, 0.16]);
+  const opacity = useTransform(scrollY, [0, vh * 0.7, vh * 1.15], [1, 1, 0.1]);
 
   return (
-    <motion.div className="fixed inset-0 -z-10 pointer-events-none" style={{ opacity }}>
+    <motion.div className="fixed inset-0 -z-20 pointer-events-none" style={{ opacity }}>
       <Canvas
         dpr={[1, 1.8]}
         gl={{ antialias: true, powerPreference: "high-performance", alpha: false }}

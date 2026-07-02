@@ -11,6 +11,9 @@ dist/
 .env.local
 .env.*.local
 
+# local Claude Code session settings (machine-specific)
+.claude/
+
 # editor / OS
 .DS_Store
 Thumbs.db
