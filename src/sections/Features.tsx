@@ -1,6 +1,7 @@
-import type { ReactNode, ComponentType } from "react";
+import { useRef, type ReactNode, type ComponentType } from "react";
 import { Check } from "lucide-react";
 import { View } from "@react-three/drei";
+import { motion, useScroll, useMotionValueEvent, useTransform } from "framer-motion";
 import { Reveal } from "@/components/Reveal";
 import { Eyebrow } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -16,8 +17,6 @@ type Block = {
   Obj: ComponentType;
   accent: string;
   accent2: string;
-  spin?: number;
-  sway?: boolean;
   glow: string;
   chip: ReactNode;
 };
@@ -46,7 +45,6 @@ const BLOCKS: Block[] = [
     Obj: Controller,
     accent: "#7c3aed",
     accent2: "#22d3ee",
-    sway: true,
     glow: "from-indigo-500/30",
     chip: (
       <Chip className="bottom-6 left-2">
@@ -65,7 +63,6 @@ const BLOCKS: Block[] = [
     Obj: CoffeeCup,
     accent: "#a855f7",
     accent2: "#f59e0b",
-    sway: true,
     glow: "from-fuchsia-500/30",
     chip: (
       <Chip className="right-3 top-8">
@@ -84,7 +81,6 @@ const BLOCKS: Block[] = [
     Obj: LoyaltyCard,
     accent: "#6366f1",
     accent2: "#e879f9",
-    sway: true,
     glow: "from-violet-500/30",
     chip: (
       <Chip className="bottom-8 right-3">
@@ -103,7 +99,6 @@ const BLOCKS: Block[] = [
     Obj: ChatPhone,
     accent: "#34d399",
     accent2: "#22d3ee",
-    sway: true,
     glow: "from-emerald-500/25",
     chip: (
       <Chip className="left-2 top-10">
@@ -122,7 +117,6 @@ const BLOCKS: Block[] = [
     Obj: BarChart3D,
     accent: "#22d3ee",
     accent2: "#a855f7",
-    sway: true,
     glow: "from-cyan-500/25",
     chip: (
       <Chip className="right-3 top-6">
@@ -136,8 +130,19 @@ const BLOCKS: Block[] = [
 
 function FeatureRow({ block, flip }: { block: Block; flip: boolean }) {
   const { Obj } = block;
+  const rowRef = useRef<HTMLDivElement>(null);
+  const progRef = useRef(0.5);
+
+  // Feed this row's scroll progress to the 3D camera so it dollies/pans as the
+  // section passes; also use it for a little DOM parallax on the stage.
+  const { scrollYProgress } = useScroll({ target: rowRef, offset: ["start end", "end start"] });
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    progRef.current = v;
+  });
+  const stageY = useTransform(scrollYProgress, [0, 1], [70, -70]);
+
   return (
-    <div className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
+    <div ref={rowRef} className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
       <Reveal className={cn("order-2", flip ? "md:order-2" : "md:order-1")}>
         <Eyebrow>{block.tag}</Eyebrow>
         <h3 className="mt-4 font-display text-2xl font-bold leading-tight text-white sm:text-3xl">{block.title}</h3>
@@ -154,20 +159,18 @@ function FeatureRow({ block, flip }: { block: Block; flip: boolean }) {
         </ul>
       </Reveal>
 
-      <Reveal delay={0.1} className={cn("order-1", flip ? "md:order-1" : "md:order-2")}>
-        <div className="relative mx-auto aspect-square w-full max-w-[440px]">
-          {/* glow */}
+      <motion.div style={{ y: stageY }} className={cn("order-1", flip ? "md:order-1" : "md:order-2")}>
+        <div className="relative mx-auto aspect-square w-full max-w-[460px]">
           <div className={cn("absolute inset-6 rounded-full bg-gradient-to-br to-transparent blur-3xl", block.glow)} />
-          {/* 3D stage */}
-          <View className="absolute inset-0 h-full w-full">
-            <FeatureStage accent={block.accent} accent2={block.accent2} spin={block.spin} sway={block.sway}>
+          {/* 3D stage — grab it and spin it */}
+          <View className="absolute inset-0 h-full w-full md:pointer-events-auto">
+            <FeatureStage accent={block.accent} accent2={block.accent2} progRef={progRef}>
               <Obj />
             </FeatureStage>
           </View>
-          {/* floating product chip */}
           {block.chip}
         </div>
-      </Reveal>
+      </motion.div>
     </div>
   );
 }
@@ -182,11 +185,11 @@ export function Features() {
         </h2>
         <p className="mt-4 text-lg text-white/60">
           From the moment a player walks in to the WhatsApp that brings them back — Billit handles it.
-          Grab any object below and it moves with you.
+          Drag any object to spin it; move your mouse to fly around it.
         </p>
       </Reveal>
 
-      <div className="mt-16 space-y-24 sm:space-y-32">
+      <div className="mt-16 space-y-28 sm:space-y-40">
         {BLOCKS.map((b, i) => (
           <FeatureRow key={b.id} block={b} flip={i % 2 === 1} />
         ))}

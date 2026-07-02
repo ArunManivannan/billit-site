@@ -31,18 +31,18 @@ export function Core() {
   });
 
   return (
-    <Float speed={1.4} rotationIntensity={0.5} floatIntensity={0.9} position={[0, -0.45, -0.3]}>
-      <group ref={group}>
+    <Float speed={1.4} rotationIntensity={0.5} floatIntensity={0.9} position={[0, -1.05, -0.6]}>
+      <group ref={group} scale={0.82}>
         {/* Energy core */}
         <Icosahedron args={[1.25, 6]}>
           <MeshDistortMaterial
-            color="#4c1d95"
-            emissive="#7c3aed"
-            emissiveIntensity={1.5}
-            roughness={0.15}
+            color="#3b1a72"
+            emissive="#6d28d9"
+            emissiveIntensity={1.05}
+            roughness={0.18}
             metalness={0.6}
-            distort={0.38}
-            speed={1.6}
+            distort={0.32}
+            speed={1.5}
           />
         </Icosahedron>
 

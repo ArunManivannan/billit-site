@@ -16,6 +16,16 @@ const item: Variants = {
 export function Hero() {
   return (
     <section id="top" className="relative flex min-h-[100svh] items-center justify-center px-5 pt-24">
+      {/* readability scrim directly behind the copy */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-[46%] h-[560px] w-[860px] max-w-[94vw] -translate-x-1/2 -translate-y-1/2 rounded-[50%]"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, rgba(5,5,10,0.8) 0%, rgba(5,5,10,0.55) 42%, rgba(5,5,10,0) 72%)",
+          filter: "blur(24px)",
+        }}
+      />
       <motion.div
         variants={container}
         initial="hidden"

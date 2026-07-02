@@ -13,6 +13,7 @@ export function ViewsCanvas() {
       dpr={[1, 1.8]}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       eventSource={typeof document !== "undefined" ? document.body : undefined}
+      eventPrefix="client"
       style={{ position: "fixed" }}
     >
       <View.Port />

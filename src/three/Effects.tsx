@@ -8,11 +8,11 @@ export function Effects() {
   return (
     <EffectComposer multisampling={0}>
       <Bloom
-        intensity={0.9}
-        luminanceThreshold={0.2}
+        intensity={0.62}
+        luminanceThreshold={0.28}
         luminanceSmoothing={0.9}
         mipmapBlur
-        radius={0.7}
+        radius={0.65}
       />
       <ChromaticAberration
         blendFunction={BlendFunction.NORMAL}
