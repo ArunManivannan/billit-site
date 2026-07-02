@@ -8,15 +8,11 @@ import { AnimatedScreen } from "./AnimatedScreen";
 // console beneath, a controller on the desk, a seat, and neon underglow — so
 // scrolling feels like walking past real setups inside a gaming center.
 export function Pod({
-  z,
-  side,
   color,
   variant,
   screenA,
   screenB,
 }: {
-  z: number;
-  side: -1 | 1;
   color: string;
   variant: number;
   screenA: string;
@@ -24,19 +20,18 @@ export function Pod({
 }) {
   const holo = useRef<THREE.Group>(null);
   const led = useRef<THREE.MeshStandardMaterial>(null);
-  const x = side * 8;
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     if (holo.current) {
       holo.current.rotation.y = t * 0.6;
-      holo.current.position.y = 3.25 + Math.sin(t * 1.4 + z) * 0.1;
+      holo.current.position.y = 3.25 + Math.sin(t * 1.4) * 0.1;
     }
-    if (led.current) led.current.emissiveIntensity = 2 + Math.sin(t * 3 + z) * 1.2; // console pulse
+    if (led.current) led.current.emissiveIntensity = 2 + Math.sin(t * 3) * 1.2; // console pulse
   });
 
   return (
-    <group position={[x, -2, z]} rotation={[0, side === 1 ? -0.6 : 0.6, 0]}>
+    <group>
       {/* neon floor underglow */}
       <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[4.2, 2.6]} />
@@ -44,16 +39,16 @@ export function Pod({
       </mesh>
 
       {/* ---- Wall-mounted TV playing a game ---- */}
-      <group position={[0, 3.0, -1.0]}>
+      <group position={[0, 2.7, -1.0]}>
         {/* bezel */}
-        <RoundedBox args={[3.4, 2.0, 0.12]} radius={0.06}>
+        <RoundedBox args={[4.4, 2.55, 0.12]} radius={0.06}>
           <meshStandardMaterial color="#050509" metalness={0.7} roughness={0.3} />
         </RoundedBox>
         <group position={[0, 0, 0.08]}>
-          <AnimatedScreen variant={variant} a={screenA} b={screenB} size={[3.05, 1.72]} />
+          <AnimatedScreen variant={variant} a={screenA} b={screenB} size={[4.05, 2.25]} />
         </group>
         {/* screen glow spill */}
-        <pointLight position={[0, 0, 1.2]} intensity={7} color={screenB} distance={7} />
+        <pointLight position={[0, 0, 1.4]} intensity={9} color={screenB} distance={8} />
       </group>
 
       {/* ---- Desk ---- */}
