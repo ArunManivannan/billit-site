@@ -92,11 +92,11 @@ export function AnalyticsMock() {
           <div className="mt-1 text-2xl font-bold text-white">312</div>
         </div>
       </div>
-      <div className="mt-2.5 flex h-24 items-end justify-between gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+      <div className="mt-2.5 flex h-24 items-stretch justify-between gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] p-3">
         {bars.map((h, i) => (
-          <div key={i} className="flex flex-1 flex-col items-center gap-1">
+          <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
             <div
-              className="w-full rounded-t bg-gradient-to-t from-indigo-500/40 to-fuchsia-400"
+              className="w-full rounded-t bg-gradient-to-t from-indigo-500/50 to-fuchsia-400"
               style={{ height: `${h}%` }}
             />
             <span className="text-[10px] text-white/40">{days[i]}</span>

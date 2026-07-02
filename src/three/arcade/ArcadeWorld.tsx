@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { MeshReflectorMaterial } from "@react-three/drei";
 import { Pod } from "./Pod";
+import { isMobile } from "@/lib/device";
 
 // The neon arcade you fly straight through. A reflective aisle lined with a
 // receding tunnel of glowing portals and PS5 gaming stations (TVs facing the
@@ -58,22 +59,27 @@ export function ArcadeWorld() {
 
   return (
     <group>
-      {/* Reflective floor */}
+      {/* Floor — real-time reflections on desktop; a cheap dark material on
+          mobile (reflections are the single most expensive effect). */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2, -25]}>
         <planeGeometry args={[90, 220]} />
-        <MeshReflectorMaterial
-          resolution={512}
-          mirror={0.5}
-          mixBlur={10}
-          mixStrength={2.2}
-          blur={[500, 200]}
-          roughness={0.8}
-          depthScale={1.1}
-          minDepthThreshold={0.4}
-          maxDepthThreshold={1.2}
-          color="#080711"
-          metalness={0.7}
-        />
+        {isMobile ? (
+          <meshStandardMaterial color="#0a0813" metalness={0.5} roughness={0.6} />
+        ) : (
+          <MeshReflectorMaterial
+            resolution={512}
+            mirror={0.5}
+            mixBlur={10}
+            mixStrength={2.2}
+            blur={[500, 200]}
+            roughness={0.8}
+            depthScale={1.1}
+            minDepthThreshold={0.4}
+            maxDepthThreshold={1.2}
+            color="#080711"
+            metalness={0.7}
+          />
+        )}
       </mesh>
 
       {/* Entrance banner portal */}

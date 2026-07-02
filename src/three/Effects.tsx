@@ -1,22 +1,23 @@
 import { EffectComposer, Bloom, Vignette, ChromaticAberration } from "@react-three/postprocessing";
 import { BlendFunction } from "postprocessing";
 import { Vector2 } from "three";
+import { isMobile } from "@/lib/device";
 
-// Cinematic neon grade: strong bloom on the emissive portals/screens, a vignette
-// to frame the tunnel, and a whisper of chromatic aberration for a lens feel.
+// Cinematic neon grade: bloom on the emissive portals/screens + a vignette.
+// Chromatic aberration is desktop-only (an extra pass we skip on mobile).
 export function Effects() {
   return (
     <EffectComposer multisampling={0}>
       <Bloom
-        intensity={1.15}
-        luminanceThreshold={0.22}
+        intensity={isMobile ? 0.9 : 1.15}
+        luminanceThreshold={0.24}
         luminanceSmoothing={0.9}
         mipmapBlur
-        radius={0.75}
+        radius={isMobile ? 0.6 : 0.75}
       />
       <ChromaticAberration
         blendFunction={BlendFunction.NORMAL}
-        offset={new Vector2(0.0004, 0.0004)}
+        offset={new Vector2(isMobile ? 0 : 0.0004, isMobile ? 0 : 0.0004)}
         radialModulation={false}
         modulationOffset={0}
       />

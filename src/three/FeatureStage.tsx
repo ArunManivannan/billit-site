@@ -11,6 +11,7 @@ import {
 import * as THREE from "three";
 import { scrollStore } from "@/lib/scrollStore";
 import { damp } from "@/lib/utils";
+import { isMobile } from "@/lib/device";
 
 // Frames one feature object inside a drei <View>: its own camera, image-based
 // lighting (reflections without any external HDR), a grounding contact shadow,
@@ -58,7 +59,7 @@ export function FeatureStage({
       <pointLight position={[-4, -1, 2]} intensity={22} color={accent2} distance={30} />
       <directionalLight position={[2, 5, 3]} intensity={1.2} color="#ffffff" />
 
-      <Environment resolution={64}>
+      <Environment resolution={isMobile ? 24 : 64}>
         <Lightformer intensity={2.4} position={[0, 3, 3]} scale={[6, 6, 1]} color="#ffffff" />
         <Lightformer intensity={1.8} position={[-4, 1, 2]} scale={[4, 4, 1]} color={accent} />
         <Lightformer intensity={1.8} position={[4, -1, 2]} scale={[4, 4, 1]} color={accent2} />

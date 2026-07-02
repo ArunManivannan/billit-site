@@ -5,6 +5,7 @@ import { ArcadeWorld } from "./arcade/ArcadeWorld";
 import { FlyThroughRig } from "./arcade/FlyThroughRig";
 import { Particles } from "./Particles";
 import { Effects } from "./Effects";
+import { isMobile } from "@/lib/device";
 
 // Full-viewport, fixed cinematic backdrop: one neon arcade the visitor flies
 // through as they scroll. Stays visible the whole way (no fade) — the content
@@ -13,8 +14,8 @@ export function Experience() {
   return (
     <div className="fixed inset-0 -z-10 pointer-events-none">
       <Canvas
-        dpr={[1, 1.75]}
-        gl={{ antialias: true, powerPreference: "high-performance", alpha: false }}
+        dpr={isMobile ? [1, 1.3] : [1, 1.75]}
+        gl={{ antialias: !isMobile, powerPreference: "high-performance", alpha: false }}
         camera={{ position: [0, 0.5, 20], fov: 60 }}
         onCreated={({ scene, gl }) => {
           scene.fog = new THREE.FogExp2("#06050d", 0.026);
@@ -24,7 +25,7 @@ export function Experience() {
         <Suspense fallback={null}>
           <ambientLight intensity={0.25} />
           <ArcadeWorld />
-          <Particles count={700} />
+          <Particles count={isMobile ? 250 : 700} />
           <FlyThroughRig />
           <Effects />
         </Suspense>
