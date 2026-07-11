@@ -1,6 +1,7 @@
 import { motion, type Variants } from "framer-motion";
 import { ArrowRight, Gamepad2, Sparkles } from "lucide-react";
 import { ButtonPrimary, ButtonGhost, Eyebrow } from "@/components/ui";
+import { LINKS } from "@/lib/links";
 
 const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
@@ -56,7 +57,7 @@ export function Hero() {
         </motion.p>
 
         <motion.div variants={item} className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <ButtonPrimary href="#pricing" className="px-7 py-3.5 text-base">
+          <ButtonPrimary href={LINKS.signup} className="px-7 py-3.5 text-base">
             Start 30-day free trial <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </ButtonPrimary>
           <ButtonGhost href="#features" className="px-7 py-3.5 text-base">

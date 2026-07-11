@@ -2,6 +2,7 @@ import { Check, Sparkles } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { Eyebrow, ButtonPrimary, ButtonGhost } from "@/components/ui";
 import { cn } from "@/lib/utils";
+import { LINKS } from "@/lib/links";
 
 // Prices mirror the app's source of truth (entitlements.ts):
 // Basic ₹499 · Pro ₹999 · Premium ₹1,499 — 30-day full-access trial.
@@ -110,11 +111,11 @@ export function Pricing() {
 
               <div className="mt-8 pt-2">
                 {plan.featured ? (
-                  <ButtonPrimary href="#" className="w-full">
+                  <ButtonPrimary href={LINKS.signup} className="w-full">
                     Start free trial
                   </ButtonPrimary>
                 ) : (
-                  <ButtonGhost href="#" className="w-full">
+                  <ButtonGhost href={LINKS.signup} className="w-full">
                     Start free trial
                   </ButtonGhost>
                 )}

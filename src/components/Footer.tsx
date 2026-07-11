@@ -1,10 +1,36 @@
 import { BillitLogo } from "./BillitLogo";
+import { LINKS } from "@/lib/links";
 
-const COLS = [
-  { title: "Product", links: ["Features", "Modules", "Pricing", "FAQ"] },
-  { title: "Company", links: ["About", "Contact", "Careers", "Blog"] },
-  { title: "Legal", links: ["Privacy", "Terms", "Refund policy"] },
+const COLS: { title: string; links: { label: string; href: string }[] }[] = [
+  {
+    title: "Product",
+    links: [
+      { label: "Features", href: "#features" },
+      { label: "Modules", href: "#modules" },
+      { label: "Pricing", href: "#pricing" },
+      { label: "FAQ", href: "#faq" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "About", href: "#features" },
+      { label: "Contact", href: LINKS.contact },
+      { label: "Log in", href: LINKS.login },
+      { label: "Start free", href: LINKS.signup },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Privacy", href: LINKS.privacy },
+      { label: "Terms", href: LINKS.terms },
+      { label: "Refund policy", href: LINKS.refund },
+    ],
+  },
 ];
+
+const isExternal = (href: string) => /^(https?:|mailto:)/.test(href);
 
 export function Footer() {
   return (
@@ -21,9 +47,13 @@ export function Footer() {
             <h4 className="text-sm font-semibold text-white">{c.title}</h4>
             <ul className="mt-4 space-y-2.5">
               {c.links.map((l) => (
-                <li key={l}>
-                  <a href="#" className="text-sm text-white/50 transition-colors hover:text-white">
-                    {l}
+                <li key={l.label}>
+                  <a
+                    href={l.href}
+                    {...(isExternal(l.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className="text-sm text-white/50 transition-colors hover:text-white"
+                  >
+                    {l.label}
                   </a>
                 </li>
               ))}

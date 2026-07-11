@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { BillitLogo } from "./BillitLogo";
 import { ButtonPrimary } from "./ui";
 import { cn } from "@/lib/utils";
+import { LINKS } from "@/lib/links";
 
-const LINKS = [
+const NAV = [
   { label: "Features", href: "#features" },
   { label: "Modules", href: "#modules" },
   { label: "Pricing", href: "#pricing" },
@@ -34,7 +35,7 @@ export function Nav() {
         </a>
 
         <div className="hidden items-center gap-8 md:flex">
-          {LINKS.map((l) => (
+          {NAV.map((l) => (
             <a
               key={l.href}
               href={l.href}
@@ -46,10 +47,10 @@ export function Nav() {
         </div>
 
         <div className="hidden items-center gap-3 md:flex">
-          <a href="#" className="text-sm font-medium text-white/70 transition-colors hover:text-white">
+          <a href={LINKS.login} className="text-sm font-medium text-white/70 transition-colors hover:text-white">
             Log in
           </a>
-          <ButtonPrimary href="#pricing" className="px-5 py-2.5">
+          <ButtonPrimary href={LINKS.signup} className="px-5 py-2.5">
             Start free
           </ButtonPrimary>
         </div>
@@ -70,7 +71,7 @@ export function Nav() {
       {open && (
         <div className="border-t border-white/10 bg-[#05050a]/95 px-5 py-4 backdrop-blur-xl md:hidden">
           <div className="flex flex-col gap-4">
-            {LINKS.map((l) => (
+            {NAV.map((l) => (
               <a
                 key={l.href}
                 href={l.href}
@@ -80,7 +81,7 @@ export function Nav() {
                 {l.label}
               </a>
             ))}
-            <ButtonPrimary href="#pricing" className="mt-2">
+            <ButtonPrimary href={LINKS.signup} className="mt-2">
               Start free
             </ButtonPrimary>
           </div>

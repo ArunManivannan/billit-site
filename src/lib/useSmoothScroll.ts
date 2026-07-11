@@ -2,12 +2,30 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 import { scrollStore } from "./scrollStore";
 
-// Boots Lenis momentum scrolling and mirrors progress into the shared store
-// so the 3D canvas can react to it. Respects reduced-motion.
+// Boots Lenis momentum scrolling and mirrors progress into the shared store so
+// the 3D canvas can react to it. Also makes every in-page "#anchor" link
+// smooth-scroll to its section. Respects reduced-motion.
 export function useSmoothScroll() {
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
+
+    // Delegated handler so all current & future #anchor links just work.
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement | null)?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+      if (!a) return;
+      const href = a.getAttribute("href");
+      if (!href || href === "#") return;
+      const el = document.querySelector(href);
+      if (!el) return;
+      e.preventDefault();
+      if (lenis) lenis.scrollTo(el as HTMLElement, { offset: -70, duration: 1.2 });
+      else (el as HTMLElement).scrollIntoView({ behavior: "smooth" });
+    };
+    document.addEventListener("click", onClick);
+
+    if (reduced) {
+      return () => document.removeEventListener("click", onClick);
+    }
 
     const lenis = new Lenis({
       duration: 1.15,
@@ -32,6 +50,7 @@ export function useSmoothScroll() {
     return () => {
       cancelAnimationFrame(raf);
       lenis.destroy();
+      document.removeEventListener("click", onClick);
     };
   }, []);
 }

@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { ButtonPrimary } from "@/components/ui";
 import { BillitMark } from "@/components/BillitLogo";
+import { LINKS } from "@/lib/links";
 
 export function CTA() {
   return (
@@ -23,7 +24,7 @@ export function CTA() {
               Join the game centers running smarter with Billit. Set up in minutes, free for 30 days.
             </p>
             <div className="mt-9 flex justify-center">
-              <ButtonPrimary href="#pricing" className="px-8 py-4 text-base">
+              <ButtonPrimary href={LINKS.signup} className="px-8 py-4 text-base">
                 Start your free trial <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </ButtonPrimary>
             </div>

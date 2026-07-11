@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
+// External links (http / mailto) open in a new tab; in-page #anchors don't.
+const external = (href?: string) => !!href && /^(https?:|mailto:)/.test(href);
+const extProps = (href?: string) =>
+  external(href) ? { target: "_blank" as const, rel: "noopener noreferrer" } : {};
+
 // Primary gradient CTA — mirrors the app's indigo→fuchsia identity with a glow.
 export function ButtonPrimary({
   children,
@@ -18,6 +23,7 @@ export function ButtonPrimary({
     <Tag
       href={href}
       onClick={onClick}
+      {...extProps(href)}
       className={cn(
         "group relative inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white",
         "bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500",
@@ -46,6 +52,7 @@ export function ButtonGhost({
   return (
     <Tag
       href={href}
+      {...extProps(href)}
       className={cn(
         "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold",
         "text-white/90 ring-1 ring-white/15 bg-white/[0.03] backdrop-blur-sm",
