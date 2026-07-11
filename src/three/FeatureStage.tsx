@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react";
+import { Suspense, useRef, type ReactNode } from "react";
 import { useFrame } from "@react-three/fiber";
 import {
   PerspectiveCamera,
@@ -74,7 +74,9 @@ export function FeatureStage({
         azimuth={[-0.7, 0.7]}
       >
         <Float speed={1.6} rotationIntensity={0.2} floatIntensity={0.7}>
-          <group ref={idle}>{children}</group>
+          <group ref={idle}>
+            <Suspense fallback={null}>{children}</Suspense>
+          </group>
         </Float>
       </PresentationControls>
 

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
+import { motion, useScroll, useTransform } from "framer-motion";
 import * as THREE from "three";
 import { ArcadeWorld } from "./arcade/ArcadeWorld";
 import { FlyThroughRig } from "./arcade/FlyThroughRig";
@@ -7,12 +8,16 @@ import { Particles } from "./Particles";
 import { Effects } from "./Effects";
 import { isMobile } from "@/lib/device";
 
-// Full-viewport, fixed cinematic backdrop: one neon arcade the visitor flies
-// through as they scroll. Stays visible the whole way (no fade) — the content
-// sections carry their own scrims for readability.
+// Full-viewport, fixed cinematic backdrop: the neon arcade you fly through. It
+// stays vivid through the hero + feature fly-through, then fades to a calm low
+// opacity for the business sections (modules / pricing / FAQ / CTA) so the
+// out-of-focus scene never bleeds a bright wash over that content.
 export function Experience() {
+  const { scrollYProgress } = useScroll();
+  const opacity = useTransform(scrollYProgress, [0, 0.55, 0.66], [1, 1, 0.12]);
+
   return (
-    <div className="fixed inset-0 -z-10 pointer-events-none">
+    <motion.div className="fixed inset-0 -z-10 pointer-events-none" style={{ opacity }}>
       <Canvas
         dpr={isMobile ? [1, 1.3] : [1, 1.75]}
         gl={{ antialias: !isMobile, powerPreference: "high-performance", alpha: false }}
@@ -38,6 +43,6 @@ export function Experience() {
             "linear-gradient(180deg, rgba(6,5,13,0.75) 0%, rgba(6,5,13,0) 22%, rgba(6,5,13,0) 72%, rgba(6,5,13,0.9) 100%)",
         }}
       />
-    </div>
+    </motion.div>
   );
 }

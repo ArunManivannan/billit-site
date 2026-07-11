@@ -1,206 +1,30 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { RoundedBox } from "@react-three/drei";
+import { RoundedBox, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
+import { GltfModel } from "./GltfModel";
+import controllerUrl from "@/assets/models/controller.glb?url";
+import burgerUrl from "@/assets/models/burger.glb?url";
 
-// A small kit of stylised, neon-lit 3D objects — one per feature. Each is a
-// self-contained group; the FeatureStage wrapper handles framing, lights,
-// auto-rotate and pointer tilt.
+// A kit of 3D objects — one per feature. The FeatureStage wrapper handles
+// framing, lights, auto-rotate and pointer tilt. Some are real GLB models.
 
 // ------------------------------------------------------------- Controller
-// Premium two-tone DualSense-style pad: white shell, dark central face, a live
-// light-bar hugging the touchpad, coloured PlayStation face buttons.
+// Real PS5 controller model, normalised + lit by the stage environment.
 export function Controller() {
-  const bar = useRef<THREE.MeshStandardMaterial>(null);
-  const btns: [number, number, string][] = [
-    [0, 0.17, "#22d3ee"], // triangle
-    [0.17, 0, "#f472b6"], // circle
-    [0, -0.17, "#a78bfa"], // cross
-    [-0.17, 0, "#818cf8"], // square
-  ];
-
-  useFrame((s) => {
-    if (bar.current) bar.current.emissiveIntensity = 2.6 + Math.sin(s.clock.elapsedTime * 2.4) * 1.1;
-  });
-
-  return (
-    <group scale={1.15} rotation={[0.32, 0, 0]}>
-      {/* white shell */}
-      <RoundedBox args={[2.05, 0.5, 1.0]} radius={0.24} smoothness={6}>
-        <meshStandardMaterial color="#f2f3f8" metalness={0.2} roughness={0.32} />
-      </RoundedBox>
-      {/* dark central face */}
-      <mesh position={[0, 0.12, 0.28]} rotation={[-0.35, 0, 0]}>
-        <RoundedBox args={[1.15, 0.5, 0.06]} radius={0.06} smoothness={4}>
-          <meshStandardMaterial color="#12111c" metalness={0.5} roughness={0.35} />
-        </RoundedBox>
-      </mesh>
-      {/* touchpad */}
-      <mesh position={[0, 0.26, 0.18]} rotation={[-0.35, 0, 0]}>
-        <RoundedBox args={[0.6, 0.42, 0.04]} radius={0.05} smoothness={4}>
-          <meshStandardMaterial color="#1b1a29" metalness={0.3} roughness={0.25} />
-        </RoundedBox>
-      </mesh>
-
-      {/* grips */}
-      {[-1, 1].map((s) => (
-        <mesh key={s} position={[s * 0.82, -0.32, 0.02]} rotation={[0.4, s * 0.28, s * 0.34]}>
-          <capsuleGeometry args={[0.26, 0.5, 8, 16]} />
-          <meshStandardMaterial color="#f2f3f8" metalness={0.2} roughness={0.34} />
-        </mesh>
-      ))}
-
-      {/* light bar hugging the touchpad (U shape) */}
-      {[
-        [-0.34, 0.24, 0.4, 0.03],
-        [0.34, 0.24, 0.4, 0.03],
-        [0, 0.06, 0.03, 0.42],
-      ].map(([px, py, w, h], i) => (
-        <mesh key={i} position={[px, py, 0.42]} rotation={[-0.35, 0, 0]}>
-          <boxGeometry args={[w, 0.02, h]} />
-          <meshStandardMaterial ref={i === 0 ? bar : undefined} color="#38bdf8" emissive="#38bdf8" emissiveIntensity={2.8} toneMapped={false} />
-        </mesh>
-      ))}
-
-      {/* d-pad */}
-      <group position={[-0.62, 0.28, 0.34]} rotation={[-0.35, 0, 0]}>
-        <mesh>
-          <boxGeometry args={[0.32, 0.11, 0.06]} />
-          <meshStandardMaterial color="#15141f" metalness={0.4} roughness={0.5} />
-        </mesh>
-        <mesh>
-          <boxGeometry args={[0.11, 0.32, 0.06]} />
-          <meshStandardMaterial color="#15141f" metalness={0.4} roughness={0.5} />
-        </mesh>
-      </group>
-
-      {/* face buttons */}
-      <group position={[0.62, 0.28, 0.34]} rotation={[-0.35, 0, 0]}>
-        {btns.map(([x, y, c], i) => (
-          <mesh key={i} position={[x, y, 0]}>
-            <cylinderGeometry args={[0.085, 0.085, 0.07, 24]} />
-            <meshStandardMaterial color={c} emissive={c} emissiveIntensity={1.8} metalness={0.3} roughness={0.3} toneMapped={false} />
-          </mesh>
-        ))}
-      </group>
-
-      {/* thumbsticks */}
-      {[-0.28, 0.28].map((x) => (
-        <group key={x} position={[x, 0.02, 0.34]}>
-          <mesh position={[0, 0.08, 0]} rotation={[-0.2, 0, 0]}>
-            <cylinderGeometry args={[0.15, 0.17, 0.1, 24]} />
-            <meshStandardMaterial color="#15141f" metalness={0.4} roughness={0.45} />
-          </mesh>
-          <mesh position={[0, 0.15, 0.02]}>
-            <sphereGeometry args={[0.13, 24, 24]} />
-            <meshStandardMaterial color="#26243a" metalness={0.4} roughness={0.4} />
-          </mesh>
-        </group>
-      ))}
-    </group>
-  );
+  return <GltfModel url={controllerUrl} target={2.9} rotation={[0.35, -0.5, 0]} roughness={0.45} metalness={0.2} />;
 }
+useGLTF.preload(controllerUrl);
+useGLTF.preload(burgerUrl);
 
-// -------------------------------------------------------------- SnackCombo
-// A burger + fries + soda combo — instantly reads as "café / snacks & drinks",
-// far clearer than a coffee cup for a game-centre food counter.
-const SEEDS: [number, number, number][] = [
-  [-0.12, 0.34, 0.18],
-  [0.14, 0.36, 0.1],
-  [0.02, 0.4, -0.12],
-  [-0.2, 0.33, -0.04],
-  [0.22, 0.33, -0.08],
-];
-const FRIES: { p: [number, number, number]; r: [number, number, number] }[] = [
-  { p: [0, 0.3, 0], r: [0, 0, 0] },
-  { p: [0.09, 0.32, 0.05], r: [0.15, 0, 0.12] },
-  { p: [-0.09, 0.31, -0.05], r: [-0.1, 0, -0.14] },
-  { p: [0.04, 0.34, -0.09], r: [0.1, 0, 0.05] },
-  { p: [-0.05, 0.33, 0.09], r: [-0.12, 0, -0.06] },
-];
-
+// ---------------------------------------------------------------- Café
+// Realistic textured burger model with a neon halo underneath.
 export function SnackCombo() {
   return (
-    <group scale={1.02} position={[0, -0.05, 0]}>
-      {/* ---- Burger ---- */}
-      <group position={[-0.5, 0, 0]}>
-        <mesh position={[0, -0.34, 0]}>
-          <cylinderGeometry args={[0.5, 0.46, 0.2, 32]} />
-          <meshStandardMaterial color="#e0a15e" roughness={0.6} />
-        </mesh>
-        <mesh position={[0, -0.18, 0]}>
-          <cylinderGeometry args={[0.53, 0.53, 0.16, 32]} />
-          <meshStandardMaterial color="#5a3620" roughness={0.75} />
-        </mesh>
-        {/* cheese */}
-        <mesh position={[0, -0.08, 0]} rotation={[0, Math.PI / 4, 0]}>
-          <boxGeometry args={[0.92, 0.05, 0.92]} />
-          <meshStandardMaterial color="#f6b73c" emissive="#f59e0b" emissiveIntensity={0.15} roughness={0.5} />
-        </mesh>
-        {/* lettuce */}
-        <mesh position={[0, -0.02, 0]}>
-          <torusGeometry args={[0.5, 0.09, 8, 22]} />
-          <meshStandardMaterial color="#63c363" roughness={0.7} />
-        </mesh>
-        {/* tomato */}
-        <mesh position={[0, 0.05, 0]}>
-          <cylinderGeometry args={[0.48, 0.48, 0.06, 32]} />
-          <meshStandardMaterial color="#e2483a" roughness={0.55} />
-        </mesh>
-        {/* top bun */}
-        <mesh position={[0, 0.12, 0]}>
-          <cylinderGeometry args={[0.5, 0.5, 0.06, 32]} />
-          <meshStandardMaterial color="#e0a15e" roughness={0.6} />
-        </mesh>
-        <mesh position={[0, 0.15, 0]} scale={[1, 0.7, 1]}>
-          <sphereGeometry args={[0.5, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshStandardMaterial color="#e0a15e" roughness={0.55} />
-        </mesh>
-        {SEEDS.map((p, i) => (
-          <mesh key={i} position={p}>
-            <sphereGeometry args={[0.03, 8, 8]} />
-            <meshStandardMaterial color="#fef3c7" roughness={0.5} />
-          </mesh>
-        ))}
-      </group>
-
-      {/* ---- Soda cup ---- */}
-      <group position={[0.74, 0, 0.12]}>
-        <mesh position={[0, -0.12, 0]}>
-          <cylinderGeometry args={[0.3, 0.22, 0.74, 28]} />
-          <meshStandardMaterial color="#ef4444" roughness={0.35} />
-        </mesh>
-        <mesh position={[0, -0.12, 0]}>
-          <cylinderGeometry args={[0.31, 0.27, 0.2, 28]} />
-          <meshStandardMaterial color="#f8fafc" roughness={0.4} />
-        </mesh>
-        <mesh position={[0, 0.28, 0]}>
-          <cylinderGeometry args={[0.33, 0.31, 0.08, 28]} />
-          <meshStandardMaterial color="#dc2626" roughness={0.4} />
-        </mesh>
-        <mesh position={[0.09, 0.55, 0]} rotation={[0, 0, 0.22]}>
-          <cylinderGeometry args={[0.035, 0.035, 0.62, 12]} />
-          <meshStandardMaterial color="#e879f9" emissive="#e879f9" emissiveIntensity={0.5} toneMapped={false} />
-        </mesh>
-      </group>
-
-      {/* ---- Fries ---- */}
-      <group position={[0.32, -0.22, -0.4]} rotation={[0, -0.3, 0]}>
-        <mesh rotation={[0, Math.PI / 4, 0]}>
-          <cylinderGeometry args={[0.26, 0.19, 0.42, 4]} />
-          <meshStandardMaterial color="#dc2626" roughness={0.4} />
-        </mesh>
-        {FRIES.map((f, i) => (
-          <mesh key={i} position={f.p} rotation={f.r}>
-            <boxGeometry args={[0.05, 0.42, 0.05]} />
-            <meshStandardMaterial color="#f5c542" roughness={0.5} />
-          </mesh>
-        ))}
-      </group>
-
-      {/* neon halo */}
-      <mesh position={[0, -0.55, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[1.05, 0.016, 10, 64]} />
+    <group>
+      <GltfModel url={burgerUrl} target={2.7} rotation={[0.1, -0.4, 0]} />
+      <mesh position={[0, -1.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[1.0, 0.016, 10, 64]} />
         <meshStandardMaterial color="#a855f7" emissive="#a855f7" emissiveIntensity={2.6} toneMapped={false} />
       </mesh>
     </group>
