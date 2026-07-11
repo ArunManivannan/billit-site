@@ -39,14 +39,21 @@ export function App() {
       <div className="relative z-0">
         <Nav />
         <main>
+          {/* Transparent — the arcade shows through here */}
           <Hero />
           <Marquee />
           <Features />
-          <LivePreview />
-          <Modules />
-          <Pricing />
-          <FAQ />
-          <CTA />
+
+          {/* Solid dark backdrop — the arcade never bleeds a wash into the
+              "arrived" business sections. A gradient blends the seam. */}
+          <div className="relative bg-[#05050a]">
+            <div className="pointer-events-none absolute inset-x-0 -top-40 h-40 bg-gradient-to-b from-transparent to-[#05050a]" />
+            <LivePreview />
+            <Modules />
+            <Pricing />
+            <FAQ />
+            <CTA />
+          </div>
         </main>
         <Footer />
       </div>

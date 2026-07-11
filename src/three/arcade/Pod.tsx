@@ -1,8 +1,12 @@
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { RoundedBox } from "@react-three/drei";
+import { RoundedBox, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { AnimatedScreen } from "./AnimatedScreen";
+import { GltfModel } from "../GltfModel";
+import ps5Url from "@/assets/models/ps5.glb?url";
+
+useGLTF.preload(ps5Url);
 
 // A PS5 gaming station along the aisle: a big wall TV playing a game, the
 // console beneath, a controller on the desk, a seat, and neon underglow — so
@@ -62,24 +66,9 @@ export function Pod({
         </mesh>
       ))}
 
-      {/* ---- PS5 console standing on the desk ---- */}
-      <group position={[1.05, 1.65, 0]}>
-        {/* black core */}
-        <RoundedBox args={[0.42, 1.15, 0.34]} radius={0.05}>
-          <meshStandardMaterial color="#0b0b10" metalness={0.6} roughness={0.35} />
-        </RoundedBox>
-        {/* white side fins */}
-        {[-0.28, 0.28].map((fx) => (
-          <mesh key={fx} position={[fx, 0.05, 0]} rotation={[0, 0, fx > 0 ? -0.08 : 0.08]}>
-            <boxGeometry args={[0.1, 1.24, 0.44]} />
-            <meshStandardMaterial color="#eef0f6" metalness={0.2} roughness={0.35} />
-          </mesh>
-        ))}
-        {/* blue power strip */}
-        <mesh position={[0, 0, 0.19]}>
-          <boxGeometry args={[0.04, 1.0, 0.02]} />
-          <meshStandardMaterial ref={led} color="#38bdf8" emissive="#38bdf8" emissiveIntensity={2.4} toneMapped={false} />
-        </mesh>
+      {/* ---- Real PS5 console standing on the desk ---- */}
+      <group position={[1.05, 1.55, 0]} rotation={[0, 0.4, 0]}>
+        <GltfModel url={ps5Url} target={1.4} />
       </group>
 
       {/* ---- DualSense controller lying on the desk ---- */}

@@ -19,7 +19,7 @@ export function Effects() {
   return (
     <EffectComposer multisampling={0}>
       {!isMobile ? (
-        <DepthOfField focusDistance={0.012} focalLength={0.05} bokehScale={2.6} height={480} />
+        <DepthOfField focusDistance={0.015} focalLength={0.035} bokehScale={1.6} height={480} />
       ) : (
         <></>
       )}

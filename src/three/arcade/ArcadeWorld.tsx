@@ -1,7 +1,41 @@
-import { useMemo } from "react";
-import { MeshReflectorMaterial, Environment } from "@react-three/drei";
+import { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { MeshReflectorMaterial, Environment, useGLTF } from "@react-three/drei";
+import * as THREE from "three";
 import { Pod } from "./Pod";
+import { GltfModel } from "../GltfModel";
 import { isMobile } from "@/lib/device";
+import carUrl from "@/assets/models/car.glb?url";
+
+useGLTF.preload(carUrl);
+
+// A real McLaren on a spotlit, slowly-rotating platform near the entrance —
+// a premium showpiece you glide past as you enter the arcade.
+function ShowcaseCar() {
+  const spin = useRef<THREE.Group>(null);
+  useFrame((_, dt) => {
+    if (spin.current) spin.current.rotation.y += dt * 0.22;
+  });
+  // Off to the side near the entrance so it's a clear showpiece you glide past
+  // (never hidden behind the centred hero copy).
+  return (
+    <group position={[9, -1.6, 5]} rotation={[0, -0.5, 0]}>
+      <mesh position={[0, -0.42, 0]}>
+        <cylinderGeometry args={[3.6, 3.6, 0.2, 56]} />
+        <meshStandardMaterial color="#0a0813" metalness={0.8} roughness={0.25} />
+      </mesh>
+      <mesh position={[0, -0.31, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[3.5, 0.035, 12, 72]} />
+        <meshStandardMaterial color="#e879f9" emissive="#e879f9" emissiveIntensity={2.8} toneMapped={false} />
+      </mesh>
+      <spotLight position={[2, 7, 4]} angle={0.6} penumbra={0.7} intensity={160} color="#ffffff" distance={26} />
+      <spotLight position={[-3, 5, -2]} angle={0.7} penumbra={0.8} intensity={80} color="#a855f7" distance={26} />
+      <group ref={spin}>
+        <GltfModel url={carUrl} target={5.4} rotation={[0, 0.7, 0]} />
+      </group>
+    </group>
+  );
+}
 
 // The neon arcade you fly straight through. A reflective aisle lined with a
 // receding tunnel of glowing portals and PS5 gaming stations (TVs facing the
@@ -88,6 +122,9 @@ export function ArcadeWorld() {
 
       {/* Entrance banner portal */}
       <Portal z={16} color="#e879f9" w={14} h={9} />
+
+      {/* Real McLaren showpiece near the entrance */}
+      <ShowcaseCar />
 
       {portals.map((p, i) => (
         <Portal key={i} z={p.z} color={p.color} />
