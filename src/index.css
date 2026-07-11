@@ -75,6 +75,12 @@ html.lenis body {
   background: #37376b;
 }
 
+/* Custom cursor hides the native one on fine-pointer devices */
+html.cursor-none,
+html.cursor-none * {
+  cursor: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.01ms !important;

@@ -1,10 +1,40 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 // External links (http / mailto) open in a new tab; in-page #anchors don't.
 const external = (href?: string) => !!href && /^(https?:|mailto:)/.test(href);
 const extProps = (href?: string) =>
   external(href) ? { target: "_blank" as const, rel: "noopener noreferrer" } : {};
+
+// Magnetic effect: the element gently follows the pointer when it's nearby,
+// then springs back. Fine-pointer only.
+function useMagnetic<T extends HTMLElement>(strength = 0.3) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !window.matchMedia("(pointer: fine)").matches) return;
+    const onMove = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      if (Math.hypot(dx, dy) < r.width / 2 + 90) {
+        el.style.transform = `translate(${dx * strength}px, ${dy * strength * 1.3}px)`;
+      } else {
+        el.style.transform = "";
+      }
+    };
+    const reset = () => (el.style.transform = "");
+    window.addEventListener("pointermove", onMove, { passive: true });
+    el.addEventListener("pointerleave", reset);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerleave", reset);
+    };
+  }, [strength]);
+  return ref;
+}
 
 // Primary gradient CTA — mirrors the app's indigo→fuchsia identity with a glow.
 export function ButtonPrimary({
@@ -19,8 +49,10 @@ export function ButtonPrimary({
   onClick?: () => void;
 }) {
   const Tag = href ? "a" : "button";
+  const magnetic = useMagnetic<HTMLAnchorElement & HTMLButtonElement>();
   return (
     <Tag
+      ref={magnetic}
       href={href}
       onClick={onClick}
       {...extProps(href)}
