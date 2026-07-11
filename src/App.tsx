@@ -4,6 +4,7 @@ import { Experience } from "./three/Experience";
 import { ViewsCanvas } from "./three/ViewsCanvas";
 import { Intro } from "./components/Intro";
 import { Cursor } from "./components/Cursor";
+import { SoundToggle } from "./components/SoundToggle";
 import { Nav } from "./components/Nav";
 import { Hero } from "./sections/Hero";
 import { Marquee } from "./sections/Marquee";
@@ -52,6 +53,8 @@ export function App() {
 
       {/* Per-feature interactive 3D objects, scissored to their columns */}
       {mount3D && <ViewsCanvas />}
+
+      <SoundToggle />
     </>
   );
 }

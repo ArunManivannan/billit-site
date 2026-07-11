@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { MeshReflectorMaterial } from "@react-three/drei";
+import { MeshReflectorMaterial, Environment } from "@react-three/drei";
 import { Pod } from "./Pod";
 import { isMobile } from "@/lib/device";
 
@@ -59,6 +59,10 @@ export function ArcadeWorld() {
 
   return (
     <group>
+      {/* Image-based lighting for realistic reflections on consoles/desks/floor.
+          Loads async (scene renders via its own lights until it arrives). */}
+      <Environment preset="night" background={false} environmentIntensity={0.35} />
+
       {/* Floor — real-time reflections on desktop; a cheap dark material on
           mobile (reflections are the single most expensive effect). */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2, -25]}>
